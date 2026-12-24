@@ -44,6 +44,8 @@ Changing a link is a hypothesis. In a real checkout system, an optional email de
 
 ## Architecture
 
+![FailScope architecture showing local previews, server verification and MongoDB persistence](docs/architecture.svg)
+
 React and React Flow render the graph. Vite bundles the frontend. Node.js and Express serve the build and JSON API on the same loopback address. Zod validates input. The MongoDB driver stores each small diagram and its bounded history in one document.
 
 The browser uses the shared JavaScript engine for immediate previews, including unsaved edits. The server recalculates saved scenarios from the stored graph. A revision check prevents stale edits and stale simulation requests from overwriting a newer diagram.
