@@ -11,7 +11,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { percent, roots } from "./data.js";
-import { Icon } from "./Canvas.jsx";
+import { Icon } from "./Hardware.jsx";
 
 export function Inspector({
   graph,
@@ -24,6 +24,7 @@ export function Inspector({
   report,
   record,
   history,
+  rename,
 }) {
   const item = graph.nodes.find((n) => n.id === selected);
   const edge = graph.edges.find((e) => e.source + ":" + e.target === selected);
@@ -40,8 +41,34 @@ export function Inspector({
         System health
       </h3>
       <div className="metrics">
-        <div className="ring" style={{ "--score": score + "%" }}>
-          <b>{total ? score + "%" : "—"}</b>
+        <div className="dial">
+          <svg viewBox="0 0 220 120" aria-hidden="true">
+            {Array.from({ length: 52 }, (_, i) => {
+              const k = total ? (i / 52) * total : 0;
+              const tone = !total
+                ? "#e5e5df"
+                : k < result.healthy
+                  ? "#15976b"
+                  : k < result.healthy + result.degraded
+                    ? "#e49815"
+                    : "#e44b35";
+              return (
+                <path
+                  key={i}
+                  d="M110 8v17"
+                  stroke={tone}
+                  strokeWidth="3.5"
+                  transform={"rotate(" + (-90 + (i * 180) / 51) + " 110 110)"}
+                />
+              );
+            })}
+          </svg>
+          <strong>{total ? score + "%" : "—"}</strong>
+          <small>
+            {total
+              ? result.healthy + " of " + total + " healthy"
+              : "No services"}
+          </small>
         </div>
         <div>
           {["healthy", "degraded", "failed"].map((k) => (
@@ -96,13 +123,7 @@ export function Inspector({
                   </>
                 )}
               </button>
-              <button
-                className="wide"
-                onClick={() => {
-                  const name = prompt("Service name", item.name)?.trim();
-                  if (name) change({ name });
-                }}
-              >
+              <button className="wide" onClick={() => rename(item.name)}>
                 Rename service
               </button>
             </>
@@ -140,10 +161,7 @@ export function Inspector({
           </h3>
           {report.length ? (
             <>
-              <p>
-                Unavailable services after each isolated failure. Click a row to
-                preview.
-              </p>
+              <p>Select a service to preview its outage.</p>
               {report.map((r) => (
                 <button
                   className="risk"

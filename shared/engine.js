@@ -8,6 +8,7 @@ export const types = [
   "Auth",
   "Email",
   "Payment",
+  "Queue",
 ];
 
 // A dependency outage flows backwards along arrows to consumers.

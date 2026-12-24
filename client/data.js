@@ -1,3 +1,7 @@
+export const fitOptions = {
+  padding: { top: "32px", bottom: "87px", left: "8%", right: "8%" },
+  maxZoom: 1.24,
+};
 function template(name, rows, links) {
   const nodes = rows.map(([id, type, label, x, y]) => ({
     id,

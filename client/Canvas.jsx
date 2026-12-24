@@ -5,62 +5,30 @@ import {
   Position,
   Background,
   MarkerType,
-  Controls,
+  useReactFlow,
+  useViewport,
 } from "@xyflow/react";
 import {
-  Monitor,
-  Server,
-  Database,
-  Layers,
-  Braces,
-  HardDrive,
-  ShieldCheck,
-  Mail,
-  CreditCard,
-  Plus,
   ShoppingBag,
   Boxes,
   Cloud,
   MousePointer2,
+  Plus,
+  Minus,
+  Scan,
+  Undo2,
+  Redo2,
+  GripVertical,
+  ArrowUpRight,
 } from "lucide-react";
+import { Icon } from "./Hardware.jsx";
 import { types } from "../shared/engine.js";
-import { templates } from "./data.js";
-const icons = [
-  Monitor,
-  Server,
-  Database,
-  Layers,
-  Braces,
-  HardDrive,
-  ShieldCheck,
-  Mail,
-  CreditCard,
-];
-const colors = [
-  "#8eafff",
-  "#ad95ff",
-  "#4cd7a8",
-  "#ff967c",
-  "#55d5e5",
-  "#d797f6",
-  "#f9b765",
-  "#68c7ff",
-  "#f28cc1",
-];
-export function Icon({ type }) {
-  const i = types.indexOf(type),
-    Glyph = icons[i];
-  return (
-    <span className="tile" style={{ "--tint": colors[i] }}>
-      <Glyph size={19} />
-    </span>
-  );
-}
+import { templates, fitOptions } from "./data.js";
 export function Library({ add, load }) {
   return (
     <aside className="library">
       <h3>Components</h3>
-      <p>Drag onto canvas or click to add</p>
+      <p>Click or drag to add a service</p>
       <div className="palette">
         {types.map((type) => (
           <button
@@ -73,7 +41,7 @@ export function Library({ add, load }) {
           >
             <Icon type={type} />
             {type}
-            <Plus size={14} />
+            <GripVertical size={14} />
           </button>
         ))}
       </div>
@@ -85,10 +53,51 @@ export function Library({ add, load }) {
           <button key={t.name} className="template" onClick={() => load(t)}>
             <Glyph size={16} />
             {t.name}
+            <ArrowUpRight size={14} />
           </button>
         );
       })}
     </aside>
+  );
+}
+function ViewTools({ undo, redo, canUndo, canRedo }) {
+  const { zoomIn, zoomOut, fitView } = useReactFlow();
+  const { zoom } = useViewport();
+  return (
+    <div className="viewtools">
+      <button
+        aria-label="Undo"
+        title="Undo (Ctrl Z)"
+        disabled={!canUndo}
+        onClick={undo}
+      >
+        <Undo2 />
+      </button>
+      <button
+        aria-label="Redo"
+        title="Redo (Ctrl Shift Z)"
+        disabled={!canRedo}
+        onClick={redo}
+      >
+        <Redo2 />
+      </button>
+      <em />
+      <button aria-label="Zoom out" onClick={() => zoomOut({ duration: 160 })}>
+        <Minus />
+      </button>
+      <span>{Math.round(zoom * 100)}%</span>
+      <button aria-label="Zoom in" onClick={() => zoomIn({ duration: 160 })}>
+        <Plus />
+      </button>
+      <em />
+      <button
+        aria-label="Fit diagram"
+        title="Fit diagram"
+        onClick={() => fitView({ ...fitOptions, duration: 220 })}
+      >
+        <Scan />
+      </button>
+    </div>
   );
 }
 function Service({ data, selected }) {
@@ -115,6 +124,8 @@ export default function Canvas({
   connect,
   add,
   onInit,
+  tools,
+  checkpoint,
 }) {
   const nodes = graph.nodes.map((n, i) => ({
     id: n.id,
@@ -131,14 +142,14 @@ export default function Canvas({
     );
     const color =
       selected === id
-        ? "#b9a3ff"
+        ? "#ed5018"
         : active
           ? optional
-            ? "#ffc262"
-            : "#ff7384"
+            ? "#d78b09"
+            : "#e34132"
           : optional
-            ? "#9b8edb"
-            : "#7989ac";
+            ? "#a29c90"
+            : "#747a80";
     return {
       ...e,
       id,
@@ -167,7 +178,7 @@ export default function Canvas({
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.16, maxZoom: 1.16 }}
+        fitViewOptions={fitOptions}
         minZoom={0.15}
         maxZoom={2}
         onInit={onInit}
@@ -181,10 +192,11 @@ export default function Canvas({
         onConnect={connect}
         deleteKeyCode={null}
         multiSelectionKeyCode={null}
-        colorMode="dark"
+        onNodeDragStart={checkpoint}
+        colorMode="light"
       >
-        <Background gap={23} size={1.15} color="#303541" />
-        <Controls showInteractive={false} />
+        <Background gap={19} size={1.13} color="#cfcec9" />
+        <ViewTools {...tools} />
       </ReactFlow>
       {!nodes.length && (
         <div className="empty">

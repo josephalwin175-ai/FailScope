@@ -94,10 +94,16 @@ test("add, drag, link, rename and remove services", async ({ page }) => {
   await api.locator(".source").dragTo(db.locator(".target"));
   await expect(page.locator(".react-flow__edge")).toHaveCount(1);
   await db.click();
-  page.once("dialog", (d) => d.accept("Ledger"));
+
   await click("Rename service");
+  await page.getByLabel("Name", { exact: true }).fill("Ledger");
+  await click("Apply name");
   await expect(page.getByText("Ledger").first()).toBeVisible();
   await click("Delete service");
+  await expect(nodes).toHaveCount(1);
+  await click("Undo");
+  await expect(nodes).toHaveCount(2);
+  await click("Redo");
   await expect(nodes).toHaveCount(1);
   await expect(page.locator(".react-flow__edge")).toHaveCount(0);
 });
