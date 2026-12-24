@@ -36,3 +36,9 @@ The browser workflow saved the first case, reopened the project from MongoDB, ch
 Prepared the README, screenshots, architecture study notes and pending Code0 exercises. Installed frigga.code0 v2.3.8. No extension-assisted review has been recorded. Before submitting, complete three to five real activities with your own checks, update the README, review the public contents, publish to GitHub and verify the repository from a signed-out browser. No email or submission has been sent.
 
 Clean checkout verification passed with npm ci, the production build, seven Node tests and both browser workflows. The running loopback app and projects endpoint returned HTTP 200.
+
+## Phase 8 — Editor refinement
+
+Replaced the dark panel design with a light drafting surface and original SVG service illustrations. Added a Queue component, a segmented health gauge, reversible diagram edits, focus mode, keyboard shortcuts, a quick guide and in-app dialogs. Queue is a visual service type and uses the same dependency rules as other nodes.
+
+The 1280 × 720 review showed a floating toolbar covering the database port. Added asymmetric fit padding and verified the port was visible. Captured the editor, outage and comparison again. The production build, seven Node tests and four Chrome tests passed. Browser coverage now includes 1280 × 720 and 390 × 844 layouts, rename, dialog cancellation, keyboard undo and redo, and focus mode. Touch-only connection drawing was not independently tested on a physical phone.

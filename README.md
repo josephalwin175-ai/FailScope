@@ -40,6 +40,7 @@ Changing a link is a hypothesis. In a real checkout system, an optional email de
 - Connect a consumer's bottom handle to its dependency's top handle. Click the line to change its type or remove it. Select a service to rename, remove, disable or restore it.
 - Disable multiple services one at a time. A risk report preview replaces the active selection with one isolated outage. Reset clears only the simulated failures.
 - The pencil renames the project. Save persists diagram changes. History keeps the 20 most recent saved runs per project. Deleting a project also removes its history.
+- Use the floating toolbar to undo, redo, zoom or fit the map. Ctrl/⌘ Z undoes a diagram edit. Add Shift to redo. Focus mode hides both panels. The question mark opens a quick guide.
 
 ## Architecture
 
@@ -47,7 +48,7 @@ React and React Flow render the graph. Vite bundles the frontend. Node.js and Ex
 
 The browser uses the shared JavaScript engine for immediate previews, including unsaved edits. The server recalculates saved scenarios from the stored graph. A revision check prevents stale edits and stale simulation requests from overwriting a newer diagram.
 
-See the [architecture, API and study guide](docs/ARCHITECTURE.md), [phase plan](docs/PLAN.md) and [development record](docs/PROGRESS.md).
+Follow the [annotated code walkthrough](docs/WALKTHROUGH.md) for a worked queue trace and browser-to-database example. See also the [architecture and API contract](docs/ARCHITECTURE.md), [phase plan](docs/PLAN.md) and [development record](docs/PROGRESS.md).
 
 ## Tests
 
