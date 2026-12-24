@@ -1,14 +1,14 @@
 {
   "name": "fail-scope",
   "version": "1.0.0",
-  "description": "",
+  "description": "Interactive dependency editor and service outage simulator",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "build": "vite build",
     "start": "node --env-file-if-exists=.env server/index.js",
     "dev": "vite",
     "e2e": "playwright test",
-    "format": "prettier --write client server tests docs README.md index.html *.js"
+    "format": "prettier --write client server shared tests browser docs README.md index.html *.js"
   },
   "type": "module",
   "dependencies": {
@@ -26,5 +26,5 @@
     "prettier": "^3.10.3",
     "vite": "^7.3.8"
   },
-  "private": "true"
+  "private": true
 }
