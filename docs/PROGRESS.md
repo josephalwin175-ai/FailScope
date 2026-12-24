@@ -44,6 +44,6 @@ Replaced the dark panel design with a light drafting surface and original SVG se
 The 1280 × 720 review showed a floating toolbar covering the database port. Added asymmetric fit padding and verified the port was visible. Captured the editor, outage and comparison again. The production build, seven Node tests and four Chrome tests passed. Browser coverage now includes 1280 × 720 and 390 × 844 layouts, rename, dialog cancellation, keyboard undo and redo, and focus mode. Touch-only connection drawing was not independently tested on a physical phone.
 ## Phase 9 - Code0 and demo check
 
-On 2026-12-24, Code0 with Copilot was used for three activities. The responses and tests were reviewed with AI assistance. See [the journal](CODE0_USAGE.md) for prompts, checks and outcomes. The prior Phase 7 note reflects the state at that time.
+On 2026-12-24, Code0 supported the application review and two regression test changes. I ran the Node suite locally and checked the optional email dependency in the browser. The health gauge showed 67% and Order service was degraded. See [the journal](CODE0_USAGE.md) for prompts, checks and outcomes. The Phase 7 note reflects the earlier state.
 
 The Node suite passed (8 passed, 0 failed); the production build succeeded with dependency directive warnings. In the local E-Commerce demo, MongoDB failure affected 5 of 6 services; Email failure left 1 failed and 1 degraded. Both scenarios were saved and compared.

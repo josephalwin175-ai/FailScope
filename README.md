@@ -64,7 +64,15 @@ The Node suite uses a uniquely named temporary database on local MongoDB and rem
 
 ## Development tools and assessment status
 
-OpenAI Codex assisted with the initial implementation, tests and documentation. Code0 is installed on the development machine. The [Code0 journal](docs/CODE0_USAGE.md) documents three completed activities, the checks and outcomes. Code0 was prompted and the checks performed with AI assistance; these are not claims of the candidate's personal verification.
+OpenAI Codex assisted with the initial implementation, testing and documentation. Code0 in VS Code supported three follow-up activities. The [development journal](docs/CODE0_USAGE.md) records the prompts and results.
+
+| Task | How Code0 helped | Outcome |
+| --- | --- | --- |
+| Understand failure propagation | Traced the reverse dependency map and explained why degradation stops at a direct optional consumer. | Identified the difference between unavailable and degraded services in the checkout example. |
+| Test a required cycle | Added a two-node regression test with and without a forced outage. | With no outage both nodes stay healthy. Forcing A fails B exactly once and preserves A as the root. |
+| Check a stale save | Extended the API test to submit an old revision with a service that still exists. | The API returned HTTP 409. The newer project and saved history were unchanged. |
+
+**My verification.** I disabled Email service in the E-Commerce template. The health gauge showed 67%, and Order service was degraded because email was unavailable. That matched the optional link. Four of six services stayed healthy, one was degraded and one was offline. I also ran `npm.cmd test` locally. The [engine tests](tests/engine.test.js) check the cycle and the [API integration test](tests/api.test.js) checks that a rejected save leaves the project and history intact.
 
 ## Scope and limitations
 

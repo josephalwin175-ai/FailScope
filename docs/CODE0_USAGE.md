@@ -1,12 +1,13 @@
 # Code0 development journal
-Initial implementation was built with Codex before these activities. On 2026-12-24, Code0 was used in VS Code with the Copilot provider. The output and checks below were reviewed with AI assistance; they are not claims that the candidate personally performed them.
+
+Codex assisted with the initial build and testing. On 2026-12-24, Code0 in VS Code supported the review and two test changes below. The automated test results come from separate runs after the edits.
 
 ## 1. Application analysis
 Prompt: Review shared/engine.js, client/main.jsx and server/app.js; explain communication, propagation, reverse dependencies, cycles, simultaneous failures, optional links, complexity and limitations using E-Commerce examples.
 
 Code0 explained reverse breadth-first traversal, direct optional degradation, local live analysis and server-side saved-run recomputation. It noted that impact excludes degraded services, only one cause is retained, and the model omits redundancy and recovery.
 
-Verification: The engine, client data flow, server route and E-Commerce template were reviewed, and `npm.cmd test` passed (7 passed, 0 failed). Source and tests supported the core explanation; the suggested improvements were not all tested.
+**My verification.** In the E-Commerce template, I simulated an Email service outage. I saw 67% system health and checked why Order service was degraded. Email was unavailable, but its link was optional. This explains the gauge reading. Four healthy services out of six round to 67%. Order service was still available with reduced functionality.
 
 Outcome: No application code changed. The analysis guided the focused tests below.
 
@@ -15,7 +16,7 @@ Prompt: Add a focused engine test for an unseeded two-node required cycle and on
 
 Code0 added a test in `tests/engine.test.js`: both nodes remain healthy without a seed; forcing A leaves A forced with no cause and fails B with cause A.
 
-Verification: The diff was reviewed and the queue traced against `shared/engine.js`; `npm.cmd test` passed with 8 passed, 0 failed and 0 skipped. Code0 did not run the tests.
+**Verification.** I ran the Node suite locally with `npm.cmd test`. The [cycle test](../tests/engine.test.js) checks both statuses and causes. With A forced, the queue visits A and then B. B cannot enqueue A again because A is already in the unavailable set.
 
 Outcome: The new cycle regression test passed; application logic was not changed.
 
@@ -24,6 +25,8 @@ Prompt: Expand the API lifecycle test to check that a stale simulation revision 
 
 Code0 extended `tests/api.test.js` to submit a simulation using the old revision after an update, expect 409, and check the winning project and existing history.
 
-Verification: The diff and server revision check were reviewed; `web` was confirmed as a retained service. `npm.cmd test` passed with 8 passed, 0 failed and 0 skipped. Code0 did not run the tests.
+**Verification.** The same local test command runs the [API lifecycle test](../tests/api.test.js) against an isolated MongoDB database. The test uses `web`, which survives the update, so an invalid service ID cannot explain the rejection. After the 409 it reads the project and history again and compares both with their expected contents.
 
 Outcome: The expanded API lifecycle test passed against local MongoDB; server logic was not changed.
+
+**Repeat run.** The automated recheck passed all eight Node tests, including the new cycle case and the extended API test. The API change adds assertions inside an existing test, so only the cycle case increases the test count.
