@@ -1,0 +1,29 @@
+{
+  "name": "fail-scope",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "vite",
+    "e2e": "playwright test",
+    "format": "prettier --write client server tests docs README.md index.html *.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "@xyflow/react": "^13.1.0",
+    "express": "^5.3.0",
+    "lucide-react": "^1.96.0",
+    "mongodb": "^6.22.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^7.3.8"
+  },
+  "private": "true"
+}
