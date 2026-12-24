@@ -23,7 +23,7 @@ export function simulate({nodes,edges},forced){
   if(kind==='optional' && down.has(target) && !down.has(source) && !causes.has(source)) causes.set(source,target)
  }
  const services=nodes.map(({id,name})=>{
-  const cause=causes.get(id)
+  const cause=causes.get(id) ?? null
   const status=down.has(id)?(cause?'failed':'forced'):cause?'degraded':'healthy'
   return {id,name,status,cause}
  })
@@ -37,3 +37,4 @@ export function analyze(graph){
   return {id,name,failed,degraded,impact}
  }).sort((a,b)=>b.failed-a.failed || b.degraded-a.degraded || a.name.localeCompare(b.name))
 }
+
