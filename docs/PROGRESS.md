@@ -1,0 +1,38 @@
+# Development record
+
+## Phase 1 — Scope and acceptance
+
+Converted the supplied brief into the [delivery plan](PLAN.md). Selected a single-user local editor, bounded history and a shared simulation module. Defined the demo around an e-commerce checkout and an optional confirmation email.
+
+## Phase 2 — Simulation and validation
+
+Implemented reverse breadth-first traversal and separate optional-link handling. Six Node tests passed for isolated nodes, reset, chains, a shared database, optional links, cycles, simultaneous failures and invalid graphs. The schema rejects self-links, duplicate pairs and references to missing services.
+
+## Phase 3 — API and storage
+
+Implemented eight routes, startup database ping, storage error responses and optimistic concurrency. The first API test found that JSON omitted an undefined cause while MongoDB returned null. Normalized missing causes to null. Reran the test against a temporary MongoDB database. Create, read, analyze, simulate, edit, stale update rejection, history preservation and deletion passed.
+
+## Phase 4 — Visual editor
+
+Built a React Flow editor with nine component types, three templates, selectable arrows, draggable nodes and project management. The browser test starts with a blank canvas, adds two components, drags one, draws an edge, renames a service and confirms deletion removes the attached edge.
+
+## Phase 5 — Risk analysis and comparison
+
+Added ranked isolated previews, simultaneous outages, status indicators, cause tracing, reset and persisted scenario comparisons. Verified that a MongoDB outage in the six-service template makes five services unavailable. One service remains healthy.
+
+## Phase 6 — Browser verification and fixes
+
+Reviewed real Chrome screenshots. The first layout pushed failure details below the ranking. Moved the live explanation and save controls ahead of secondary analysis. Added changed links and service transitions to the comparison. Reran the production build, seven Node tests and two Playwright workflows successfully. Vite emitted nonblocking warnings about ignored client directives in dependencies.
+
+| Email failure | Failed | Degraded | Healthy | Impact |
+| ------------- | -----: | -------: | ------: | -----: |
+| Required      |      3 |        0 |       3 |    50% |
+| Optional      |      1 |        1 |       4 |  16.7% |
+
+The browser workflow saved the first case, reopened the project from MongoDB, changed the link and saved the second. The report showed a change of −33.3 percentage points.
+
+## Phase 7 — Handoff
+
+Prepared the README, screenshots, architecture study notes and pending Code0 exercises. Installed frigga.code0 v2.3.8. No extension-assisted review has been recorded. Before submitting, complete three to five real activities with your own checks, update the README, review the public contents, publish to GitHub and verify the repository from a signed-out browser. No email or submission has been sent.
+
+Clean checkout verification passed with npm ci, the production build, seven Node tests and both browser workflows. The running loopback app and projects endpoint returned HTTP 200.
