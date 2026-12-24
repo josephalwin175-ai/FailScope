@@ -55,6 +55,26 @@ test("cycles terminate, failure takes precedence, simultaneous roots stay forced
   );
   assert.equal(r.failed, 4);
 });
+test("two-node required cycle stays healthy until one node is forced", () => {
+  const g = graph("ab", "ab ba");
+  const healthy = simulate(g, []);
+  assert.deepEqual(
+    healthy.services.map(({ status, cause }) => ({ status, cause })),
+    [
+      { status: "healthy", cause: null },
+      { status: "healthy", cause: null },
+    ],
+  );
+
+  const failed = simulate(g, ["a"]);
+  assert.deepEqual(
+    failed.services.map(({ status, cause }) => ({ status, cause })),
+    [
+      { status: "forced", cause: null },
+      { status: "failed", cause: "a" },
+    ],
+  );
+});
 test("duplicate, dangling and self links rejected", () => {
   for (const links of ["ab ab?", "ac", "aa"])
     assert.equal(project.safeParse(graph("ab", links)).success, false);

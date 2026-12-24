@@ -1,32 +1,29 @@
 # Code0 development journal
+Initial implementation was built with Codex before these activities. On 2026-12-24, Code0 was used in VS Code with the Copilot provider. The output and checks below were reviewed with AI assistance; they are not claims that the candidate personally performed them.
 
-**Pending.** The frigga.code0 extension was installed in VS Code. Installation alone is not an assessment activity. Codex built and tested the initial implementation. The following are planned reviews for the candidate, not claims of completed Code0 use.
+## 1. Application analysis
+Prompt: Review shared/engine.js, client/main.jsx and server/app.js; explain communication, propagation, reverse dependencies, cycles, simultaneous failures, optional links, complexity and limitations using E-Commerce examples.
 
-Open this folder in VS Code and use the [required extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0). Complete account setup as needed. Use only this project as context. Keep credentials and account details out of screenshots.
+Code0 explained reverse breadth-first traversal, direct optional degradation, local live analysis and server-side saved-run recomputation. It noted that impact excludes degraded services, only one cause is retained, and the model omits redundancy and recovery.
 
-## 1. Investigate cyclic failures
+Verification: The engine, client data flow, server route and E-Commerce template were reviewed, and `npm.cmd test` passed (7 passed, 0 failed). Source and tests supported the core explanation; the suggested improvements were not all tested.
 
-Ask Code0 to trace the queue in shared/engine.js for A → B → A with B disabled, then ask about both nodes disabled at once. Draw the two traces by hand. Add a test for an unseeded cycle and check that it stays healthy. Run npm test.
+Outcome: No application code changed. The analysis guided the focused tests below.
 
-## 2. Review data integrity
+## 2. Required-cycle test
+Prompt: Add a focused engine test for an unseeded two-node required cycle and one forced node; explain the queue and cause, leave application logic unchanged, and do not run tests.
 
-Ask Code0 to review server/schema.js and the PUT handler for stale revisions, duplicate links and deleted dependencies. Use a two-tab edit and compare with tests/api.test.js. Check whether a stale update returns 409 and preserves the winning version. Document a concrete suggestion you evaluated.
+Code0 added a test in `tests/engine.test.js`: both nodes remain healthy without a seed; forcing A leaves A forced with no cause and fails B with cause A.
 
-## 3. Improve the service inspector
+Verification: The diff was reviewed and the queue traced against `shared/engine.js`; `npm.cmd test` passed with 8 passed, 0 failed and 0 skipped. Code0 did not run the tests.
 
-Ask Code0 to inspect client/Panels.jsx and suggest how to display multiple immediate causes without losing the shortest explanation. Try a small change on a branch. Force two dependencies, compare against a hand-drawn graph and test reset. Record what you accepted or rejected.
+Outcome: The new cycle regression test passed; application logic was not changed.
 
-## 4. Extend browser coverage
+## 3. Stale simulation revision
+Prompt: Expand the API lifecycle test to check that a stale simulation revision returns 409 and preserves the current project and history; leave server logic unchanged and do not run tests.
 
-Ask Code0 for a Playwright test that verifies two simultaneous outages then restores one. Check the expected counts independently before adding the test. Run npm run build and npm run e2e. Review the actual results.
+Code0 extended `tests/api.test.js` to submit a simulation using the old revision after an update, expect 409, and check the winning project and existing history.
 
-## Record for each real activity
+Verification: The diff and server revision check were reviewed; `web` was confirmed as a retained service. `npm.cmd test` passed with 8 passed, 0 failed and 0 skipped. Code0 did not run the tests.
 
-- Date and task
-- Prompt and relevant file
-- Code0 response summary
-- Decision and reasoning
-- Independent check, expected and actual result
-- Outcome and commit or redacted screenshot
-
-Replace this plan with three to five real records and summarize them in README.md before submission.
+Outcome: The expanded API lifecycle test passed against local MongoDB; server logic was not changed.

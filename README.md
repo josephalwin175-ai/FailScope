@@ -64,7 +64,7 @@ The Node suite uses a uniquely named temporary database on local MongoDB and rem
 
 ## Development tools and assessment status
 
-OpenAI Codex assisted with the initial implementation, tests and documentation. Code0 is installed on the development machine. The [Code0 journal](docs/CODE0_USAGE.md) contains planned verification tasks. No completed Code0 activities are claimed yet. Add three to five actual activities with independent verification and outcomes here before submission.
+OpenAI Codex assisted with the initial implementation, tests and documentation. Code0 is installed on the development machine. The [Code0 journal](docs/CODE0_USAGE.md) documents three completed activities, the checks and outcomes. Code0 was prompted and the checks performed with AI assistance; these are not claims of the candidate's personal verification.
 
 ## Scope and limitations
 

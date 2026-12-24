@@ -42,3 +42,8 @@ Clean checkout verification passed with npm ci, the production build, seven Node
 Replaced the dark panel design with a light drafting surface and original SVG service illustrations. Added a Queue component, a segmented health gauge, reversible diagram edits, focus mode, keyboard shortcuts, a quick guide and in-app dialogs. Queue is a visual service type and uses the same dependency rules as other nodes.
 
 The 1280 × 720 review showed a floating toolbar covering the database port. Added asymmetric fit padding and verified the port was visible. Captured the editor, outage and comparison again. The production build, seven Node tests and four Chrome tests passed. Browser coverage now includes 1280 × 720 and 390 × 844 layouts, rename, dialog cancellation, keyboard undo and redo, and focus mode. Touch-only connection drawing was not independently tested on a physical phone.
+## Phase 9 - Code0 and demo check
+
+On 2026-12-24, Code0 with Copilot was used for three activities. The responses and tests were reviewed with AI assistance. See [the journal](CODE0_USAGE.md) for prompts, checks and outcomes. The prior Phase 7 note reflects the state at that time.
+
+The Node suite passed (8 passed, 0 failed); the production build succeeded with dependency directive warnings. In the local E-Commerce demo, MongoDB failure affected 5 of 6 services; Email failure left 1 failed and 1 degraded. Both scenarios were saved and compared.

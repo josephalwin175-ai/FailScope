@@ -63,7 +63,15 @@ test("project lifecycle and immutable simulation history in local MongoDB", asyn
   );
   assert.equal(run.result.failed, 2);
   const edited = { ...doc, edges: [], nodes: [doc.nodes[0]] };
-  await call(path, "PUT", edited);
+  const updated = await call(path, "PUT", edited);
+  await call(
+    path + "/simulate",
+    "POST",
+    { forced: ["web"], revision: doc.revision },
+    409,
+  );
+  assert.deepEqual(await call(path), updated);
+  assert.deepEqual(await call(path + "/history"), [run]);
   await call(path, "PUT", edited, 409);
   assert.deepEqual((await call(path)).edges, []);
   assert.deepEqual(await call(path + "/history"), [run]);
