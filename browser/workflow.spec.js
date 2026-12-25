@@ -1,5 +1,59 @@
 import { test, expect } from "@playwright/test";
 
+test("shows all unavailable required dependencies", async ({ page }) => {
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const node = (id) => page.locator('.react-flow__node[data-id="' + id + '"]');
+  await page.goto("/");
+  await expect(node("db")).toBeVisible();
+  await node("db").click();
+  await button("Simulate failure").click();
+  await node("orders").click();
+
+  await expect(
+    page.getByText(
+      "Unavailable required dependencies: Auth service, Payments",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "Required dependency offline · Order service → Auth service → MongoDB",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  if (process.env.CAPTURE)
+    await page.screenshot({ path: ".local/dependency-check.png" });
+
+  const list = page.getByText(/^Unavailable required dependencies/);
+  await button("Reset failures").click();
+  await node("orders").click();
+  await expect(list).toHaveCount(0);
+
+  const disable = async (id) => {
+    await node(id).click();
+    await button("Simulate failure").click();
+  };
+  await disable("mail");
+  await node("orders").click();
+  await expect(node("orders")).toContainText("Degraded");
+  await expect(list).toHaveCount(0);
+
+  await disable("pay");
+  await node("orders").click();
+  await expect(node("orders")).toContainText("Failed");
+  await expect(list).toHaveCount(0);
+
+  await disable("auth");
+  await node("orders").click();
+  await expect(list).toHaveText(
+    "Unavailable required dependencies: Auth service, Payments",
+  );
+  await button("Simulate failure").click();
+  await node("orders").click();
+  await expect(node("orders")).toContainText("Switched off");
+  await expect(list).toHaveCount(0);
+});
+
 test("model a risk, save, reopen, mitigate, compare and reset", async ({
   page,
   request,

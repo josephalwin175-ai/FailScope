@@ -43,7 +43,6 @@ React Flow handles the editor. The browser and the Node.js server share a [simul
 
 ```sh
 npm test
-npm run build
 npm run e2e
 ```
 
@@ -51,13 +50,14 @@ The Node tests cover graph behavior and API requests against a temporary local M
 
 ## Development with Code0
 
-Codex assisted with the initial build, tests and documentation. I used Code0 in VS Code for three follow-up tasks.
+Codex assisted with the initial build, tests and documentation. I used Code0 in VS Code for four follow-up tasks.
 
 | Task | Code0 contribution | Check and result |
 | --- | --- | --- |
 | Trace an email outage | Explained why optional failures stop at the direct consumer. | I disabled Email and saw Orders degrade. Four of six services stayed healthy, which explains the 67% reading. |
 | Test a cycle | Added a test for two services that require each other. | I ran the Node suite. Both stay healthy until A is disabled, then B fails with A as its cause. |
 | Test an outdated save | Extended the API test to submit a simulation against an older project revision. | The test passed. The server returned 409 and preserved both the latest diagram and its history. |
+| Explain multiple failures | Added a list of unavailable required dependencies to the inspector and a Playwright test. | After rebuilding, the test showed both Auth service and Payments under Order service while preserving the original failure path. |
 
 [Code0 notes and test references](docs/CODE0_USAGE.md)
 

@@ -34,6 +34,17 @@ export function Inspector({
   const score = total ? Math.round((100 * result.healthy) / total) : 0;
   const path = [];
   for (let s = current; s; s = service(s.cause)) path.push(s.name);
+  const unavailableRequired =
+    current?.status === "failed"
+      ? graph.edges
+          .filter(
+            (e) =>
+              e.source === item?.id &&
+              e.kind === "required" &&
+              ["failed", "forced"].includes(service(e.target)?.status),
+          )
+          .map((e) => service(e.target).name)
+      : [];
   return (
     <aside className="inspector">
       <h3>
@@ -110,6 +121,12 @@ export function Inspector({
                       " · " +
                       path.join(" → ")}
               </p>
+              {unavailableRequired.length > 1 && (
+                <p>
+                  Unavailable required dependencies:{" "}
+                  {unavailableRequired.join(", ")}
+                </p>
+              )}
               <button className="wide danger" onClick={() => toggle(item.id)}>
                 {current.status === "forced" ? (
                   <>

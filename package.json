@@ -7,6 +7,7 @@
     "build": "vite build",
     "start": "node --env-file-if-exists=.env server/index.js",
     "dev": "vite",
+    "pree2e": "npm run build",
     "e2e": "playwright test",
     "format": "prettier --write client server shared tests browser docs README.md index.html *.js"
   },
