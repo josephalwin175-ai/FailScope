@@ -383,7 +383,7 @@ function App() {
             Optional
             <span className="end">
               <MousePointer2 />
-              Drag bottom port to top port
+              Click a line to edit its dependency
             </span>
           </footer>
         </main>

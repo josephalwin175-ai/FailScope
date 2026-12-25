@@ -107,7 +107,15 @@ function Service({ data, selected }) {
       <Icon type={data.type} />
       <div>
         <strong title={data.name}>{data.name}</strong>
-        <small>{data.type}</small>
+        <small>
+          {data.status === "healthy"
+            ? data.type
+            : {
+                forced: "Switched off",
+                failed: "Failed",
+                degraded: "Degraded",
+              }[data.status]}
+        </small>
       </div>
       <i title={data.status} aria-label={data.status} />
       <Handle type="source" position={Position.Bottom} />
@@ -153,11 +161,18 @@ export default function Canvas({
     return {
       ...e,
       id,
-      animated: active,
+      animated: active && optional,
+      ariaLabel:
+        graph.nodes.find((n) => n.id === e.source).name +
+        " → " +
+        graph.nodes.find((n) => n.id === e.target).name +
+        " (" +
+        e.kind +
+        ")",
       interactionWidth: 28,
       style: {
         stroke: color,
-        strokeWidth: selected === id ? 3 : 1.8,
+        strokeWidth: selected === id ? 3 : active ? 2.5 : 1.8,
         strokeDasharray: optional ? "6 6" : undefined,
       },
       markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },

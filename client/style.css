@@ -18,10 +18,9 @@
 .workspace {
   display: grid;
   height: 100dvh;
-  grid-template: 70px minmax(0, 1fr) / clamp(210px, 16vw, 255px) minmax(
-      0,
-      1fr
-    ) clamp(272px, 21.8vw, 342px);
+  grid-template:
+    70px minmax(0, 1fr) / clamp(210px, 16vw, 255px) minmax(0, 1fr)
+    clamp(272px, 21.8vw, 342px);
   background: white;
 }
 header,
@@ -560,7 +559,62 @@ i {
   overflow-wrap: anywhere;
   margin: 10px 0;
 }
-[role="status"] {
+.impact h3 {
+  justify-content: space-between;
+  margin-bottom: 9px;
+  flex-wrap: wrap;
+}
+.impact h3 b {
+  color: #ae3516;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fff0ea;
+  border-radius: 6px;
+  padding: 5px 7px;
+  letter-spacing: 0;
+}
+.impact p {
+  margin-bottom: 8px;
+  color: #50534e;
+}
+.kinds {
+  display: flex;
+  padding: 4px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.kinds button {
+  flex: 1;
+  justify-content: center;
+  padding: 8px 4px;
+}
+.kinds [aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.scene .react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--accent);
+  stroke-width: 3px;
+}
+.scene .react-flow__edge-interaction {
+  cursor: pointer;
+}
+.service.failed small {
+  color: #ae3516;
+}
+.service.degraded small {
+  color: #885400;
+}
+.cause span {
+  min-width: 0;
+}
+.inspector p,
+.cause small,
+.stat {
+  font-size: 12.5px;
+}
+.workspace ~ [role="status"] {
   position: fixed;
   bottom: 26px;
   left: 50%;

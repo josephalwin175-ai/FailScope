@@ -1,6 +1,5 @@
 import React from "react";
 
-// Small vector objects share a light source, with the left face in shade.
 const finishes = {
   Queue: ["#cbd59c", "#94ae48", "#62732b"],
   Frontend: ["#9cbaff", "#527cea", "#2d4bb4"],

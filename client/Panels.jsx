@@ -133,18 +133,25 @@ export function Inspector({
                 {service(edge.source).name} depends on{" "}
                 {service(edge.target).name}
               </p>
-              {["required", "optional"].map((kind) => (
-                <button
-                  key={kind}
-                  className={"wide " + (edge.kind === kind ? "primary" : "")}
-                  onClick={() => change({ kind })}
-                >
-                  {kind === "required" ? "Required" : "Optional"}
-                </button>
-              ))}
+              <div className="kinds" role="group" aria-label="Dependency type">
+                {["required", "optional"].map((kind) => (
+                  <button
+                    key={kind}
+                    aria-pressed={edge.kind === kind}
+                    onClick={() => {
+                      if (kind !== edge.kind) change({ kind });
+                    }}
+                  >
+                    {kind === "required" ? "Required" : "Optional"}
+                  </button>
+                ))}
+              </div>
               <p>
-                Required links propagate failure. Optional links only degrade
-                the direct consumer.
+                If {service(edge.target).name} goes offline,{" "}
+                {service(edge.source).name}
+                {edge.kind === "required"
+                  ? " fails too."
+                  : " can keep running with reduced functionality."}
               </p>
             </>
           )}
@@ -161,14 +168,17 @@ export function Inspector({
           </h3>
           {report.length ? (
             <>
-              <p>Select a service to preview its outage.</p>
+              <p>
+                Each bar shows the share of services that go offline if you
+                disable one. Click a row to try it.
+              </p>
               {report.map((r) => (
                 <button
                   className="risk"
                   key={r.id}
                   onClick={() => toggle(r.id, true)}
                 >
-                  <span>{r.name}</span>
+                  <span title={r.name}>{r.name}</span>
                   <b>{percent(r.impact)}</b>
                   <div>
                     <div style={{ width: r.impact + "%" }} />
@@ -184,7 +194,18 @@ export function Inspector({
       {result.failed > 0 && (
         <>
           {(item || edge) && <hr />}
-          <h3>Live outage · {percent(result.impact)}</h3>
+          <div className="impact" role="status" aria-live="polite">
+            <h3>
+              {result.failed} of {total} offline{" "}
+              <b>{percent(result.impact)} impact</b>
+            </h3>
+            {result.degraded > 0 && (
+              <p>
+                Degraded services still run. They count as neither healthy nor
+                offline.
+              </p>
+            )}
+          </div>
           {result.services
             .filter((s) => s.status !== "healthy")
             .map((s) => (

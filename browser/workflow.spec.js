@@ -29,6 +29,10 @@ test("model a risk, save, reopen, mitigate, compare and reset", async ({
     )
     .click();
   await button("Required").click();
+  await expect(button("Required")).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByText("If Email service goes offline, Order service fails too."),
+  ).toBeVisible();
   await node("mail").click();
   await button("Simulate failure").click();
   await expect(page.locator(".service.failed")).toHaveCount(2);
@@ -56,6 +60,10 @@ test("model a risk, save, reopen, mitigate, compare and reset", async ({
     await node("mail").click();
     await button("Simulate failure").click();
     await expect(page.locator(".service.degraded")).toHaveCount(1);
+    await expect(page.locator(".impact")).toContainText("1 of 6 offline");
+    await expect(page.locator(".impact")).toContainText("16.7% impact");
+    await expect(page.locator(".dial strong")).toHaveText("67%");
+    await expect(node("orders")).toContainText("Degraded");
     const saved = page.waitForResponse((r) => r.url().endsWith("/simulate"));
     await button("Save scenario").click();
     await saved;

@@ -1,46 +1,42 @@
-# FailScope architecture and interview guide
+# Architecture
 
-## Trace a click
+## From a click to a result
 
-1. client/main.jsx owns the current graph, selected service or edge, forced IDs and save state. Canvas.jsx adapts graph records to React Flow nodes and edges. Coordinates belong to the diagram. Selection and colors are derived UI state.
-2. Clicking Simulate failure changes the forced IDs. shared/engine.js calculates affected services from scratch. Panels.jsx shows health, causes, ranked outages and comparisons. Reset clears the forced inputs.
-3. Save scenario writes dirty project changes first. client/data.js sends the forced IDs and revision. server/app.js reloads the graph, validates the request and computes the authoritative result. The browser cannot submit an invented impact.
-4. MongoDB appends the graph, forced IDs, revision, time and result as one snapshot. Editing a link later does not mutate earlier snapshots.
+[App](../client/main.jsx) keeps the draft graph and the IDs of services switched off by the user. [Canvas](../client/Canvas.jsx) renders the graph. [Panels](../client/Panels.jsx) displays the calculated states and saved comparisons.
 
-## Why the traversal works
+An arrow from Orders to Email means Orders uses Email. To find what breaks when Email stops working, the [engine](../shared/engine.js) looks in the opposite direction.
 
-A → B means A needs B. A failure at B flows in the opposite direction. Index consumers by dependency, seed a queue with all manually disabled services and process required links first. Add a consumer only when it is first marked down. This bounds the queue to the number of services even if A and B require one another.
+1. Index each required dependency by its consumers.
+2. Start a queue with the disabled services. Add each newly failed consumer to a set before queuing it. This prevents duplicate visits and stops cycles.
+3. Scan optional links. A surviving service degrades if an optional dependency is offline. Degraded services remain available to their callers.
 
-After propagation, scan optional links. A surviving consumer degrades when an optional target is down. A degraded service is still available, so degradation stops there. A required failure takes precedence. The interface follows one cause per service to explain an outage. Multiple simultaneous causes are possible.
+The inspector follows one cause per service. When two paths are equally short, either can explain the outage. The engine keeps the first one it encounters.
 
-A single simulation costs O(V + E) time and space for V services and E links. Ranking simulates V independent outages and sorts them, taking O(V(V + E) + V log V) time. This is appropriate for the capped diagrams. The chart measures consequence, without a probability estimate.
+For V services and E links, one simulation takes O(V + E) time and space. Analyze repeats it V times, then sorts by failed count, degraded count and name.
 
-**Impact** = 100 × (forced + indirectly failed) / total. **Health** = 100 × healthy / total. Degraded services appear in neither numerator. An empty graph shows a dash. Percentage-point changes use unrounded values.
+## Storage
 
-## REST contract
+A project contains a name, nodes, edges, a revision and up to 20 snapshots. Each node has a stable ID, name, type and position. Links use IDs so renaming a service preserves connections.
 
-All paths are under /api/projects. JSON errors have an error field. Project fields are name, nodes and edges. A node has an id, name, type and position with x and y. An edge has source, target and kind, either required or optional.
+[Express](../server/app.js) validates incoming graphs against the [schema](../server/schema.js). Updates match both the project ID and revision, then increment the revision in the same MongoDB operation. An old tab gets a 409 instead of overwriting newer work. Delete has no revision check.
 
-| Method and suffix  | Input                        | Success                                          |
-| ------------------ | ---------------------------- | ------------------------------------------------ |
-| GET /              | None                         | 200 summaries, most recently edited first        |
-| POST /             | Diagram                      | 201 project with _id and revision 0              |
-| GET /:id           | None                         | 200 diagram without history                      |
-| PUT /:id           | Diagram and revision         | 200 diagram with incremented revision            |
-| DELETE /:id        | None                         | 204 project and embedded history removed         |
-| POST /:id/analyze  | None                         | 200 isolated outage rankings for persisted graph |
-| POST /:id/simulate | forced ID array and revision | 201 recalculated and saved snapshot              |
-| GET /:id/history   | None                         | 200 newest snapshots first                       |
+Saving a changed diagram and appending a scenario are separate writes. If the second request fails, the diagram may already be saved. Each snapshot contains its own graph, forced IDs and result so later edits leave earlier comparisons intact.
 
-Invalid payloads return 400. Unknown projects return 404. A stale write returns 409. Requests exceeding 128 KB return 413. Unexpected storage errors return 500 without exposing a database connection string.
+## HTTP API
 
-## Tradeoffs
+All paths start with `/api/projects`.
 
-- Documents keep reads simple and bounded. The latest 20 snapshots share the project lifetime. A separate collection would suit long-term audit history.
-- A revision in the MongoDB update filter makes a concurrent save fail cleanly. Diagram save and snapshot creation are separate requests. If the second fails, the diagram can still be saved.
-- The preview and persisted analysis share one implementation to avoid rule drift. The preview never writes data.
-- The graph describes logical availability. It cannot infer real failover, queue delivery guarantees, retries or latency from a line on a diagram.
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | / | Project summaries, newest edits first |
+| POST | / | Create a diagram at revision 0 (201) |
+| GET | /:id | Diagram without history |
+| PUT | /:id | Update the diagram using its revision |
+| DELETE | /:id | Delete the project and history (204) |
+| POST | /:id/analyze | Rank outages for the stored diagram |
+| POST | /:id/simulate | Save a run with forced IDs and revision (201) |
+| GET | /:id/history | Newest scenarios first |
 
-## Practice exercise
+The browser ranks the current draft locally, so unsaved changes appear immediately. The analysis endpoint uses the last saved version.
 
-Draw Web → Orders → Email. Force Email with both links required. Predict the failed count and identify the queue order. Make the second link optional and repeat. Then add Orders → Web as a required edge and reason about why the cycle terminates. Verify each prediction in the editor.
+Invalid input returns 400, missing projects 404, stale writes 409 and requests over 128 KB 413. Unexpected storage failures return 500.

@@ -1,12 +1,12 @@
 # FailScope
 
-Explore how a single unavailable dependency can interrupt an application. Draw a system, disable services, trace the outage and compare a design change against the same failure.
+Can customers still place an order if the store can't send a confirmation email? FailScope lets you draw the services involved, switch one off in the diagram and see what else breaks.
 
-![FailScope editor with six e-commerce services](docs/editor.png)
+![E-Commerce service map and failure rankings](docs/editor.png)
 
-## Quick start
+## Run locally
 
-Use Node.js 24 with npm and a running local MongoDB server on port 27017. Run these commands from the project root.
+Use Node.js 24, npm and a running MongoDB server. From the repository root, run
 
 ```sh
 npm ci
@@ -14,43 +14,30 @@ npm run build
 npm start
 ```
 
-Open [FailScope](http://127.0.0.1:4310). No seed step is required. The sample architecture is an unsaved draft. Save it to create a MongoDB project. Use the folder button next to the logo to open or delete projects.
+Open [localhost on port 4310](http://127.0.0.1:4310). The sample is an unsaved draft. Click **Save** to keep it, then use the folder menu to reopen it.
 
-For configuration, copy .env.example to .env and change MONGODB_URI, MONGODB_DB or PORT. Keep credentials out of Git. If MongoDB is unavailable, check the service and connection string, then restart the server. If the port is occupied, stop the existing server or choose a different port.
+By default the app connects to `mongodb://127.0.0.1:27017` and uses the `failscope` database. To change the connection, database or port, copy [.env.example](.env.example) to `.env` and edit the values. Keep credentials out of Git.
 
-For development, keep npm start running and run npm run dev in another terminal. Open the Vite URL. The Vite proxy expects port 4310. Update vite.config.js if you change the API port. Rebuild before using the production URL after frontend edits.
+For frontend development, leave the API running and use `npm run dev` in another terminal. Open the Vite URL. Its proxy expects port 4310. If you change the API port, update [vite.config.js](vite.config.js) too.
 
-## Try the 90-second demo
+## Try the checkout example
 
-1. Start with **E-Commerce**. Choose **Analyze** and preview MongoDB using the arrow. Five of six services are unavailable, including MongoDB. Select Storefront to trace one path back to the cause.
-2. Reset failures. Click the dashed line from Order service to Email service. Choose **Required** to model checkout waiting for email confirmation.
-3. Select Email service and choose **Simulate failure**. Three services fail. Choose **Save scenario**, which also saves the diagram.
-4. Select the same line and choose **Optional**. Keep Email service disabled. Select the canvas background and save this second scenario.
-5. Open **History**. The outage now affects one service. Order service is degraded and Storefront is healthy. Failure impact drops from 50% to 16.7%, a reduction of 33.3 percentage points.
+1. Open **E-Commerce**. Click the dashed line between Order service and Email service, then choose **Required**.
+2. Select Email service and click **Simulate failure**. Email, Orders and Storefront go offline. Click **Save scenario**.
+3. Leave Email offline. Click the same line and choose **Optional**. Orders is now degraded and Storefront works again. Save this scenario too.
+4. Open **History**. The share of offline services drops from 50% to 16.7%. In a real checkout, the team would still need to handle delayed email delivery.
 
-Changing a link is a hypothesis. In a real checkout system, an optional email dependency would require handling failed deliveries outside the critical order path.
+![Comparison of required and optional email delivery](docs/comparison.png)
 
-![Database outage and dependency explanations](docs/outage.png)
+To build your own diagram, drag a component onto the canvas. Connect the bottom of a service to the top of a service it needs. Select a box or line to edit it. **Analyze** ranks single outages. To combine outages, disable services individually. **Reset failures** clears the simulation and keeps your diagram.
 
-![Before and after comparison for an email outage](docs/comparison.png)
+## How it works
 
-## Build your own diagram
+![React preview, Express API, MongoDB and the shared engine](docs/architecture.svg)
 
-- Choose New or a template. Drag components from the library, or click to add. Drag a node to reposition it.
-- Connect a consumer's bottom handle to its dependency's top handle. Click the line to change its type or remove it. Select a service to rename, remove, disable or restore it.
-- Disable multiple services one at a time. A risk report preview replaces the active selection with one isolated outage. Reset clears only the simulated failures.
-- The pencil renames the project. Save persists diagram changes. History keeps the 20 most recent saved runs per project. Deleting a project also removes its history.
-- Use the floating toolbar to undo, redo, zoom or fit the map. Ctrl/⌘ Z undoes a diagram edit. Add Shift to redo. Focus mode hides both panels. The question mark opens a quick guide.
+React Flow handles the editor. The browser and the Node.js server share a [simulation engine](shared/engine.js). The browser previews edits immediately. When you save a scenario, Express validates the request with Zod and runs the calculation again using the stored diagram. MongoDB keeps the project and its latest 20 snapshots together.
 
-## Architecture
-
-![FailScope architecture showing local previews, server verification and MongoDB persistence](docs/architecture.svg)
-
-React and React Flow render the graph. Vite bundles the frontend. Node.js and Express serve the build and JSON API on the same loopback address. Zod validates input. The MongoDB driver stores each small diagram and its bounded history in one document.
-
-The browser uses the shared JavaScript engine for immediate previews, including unsaved edits. The server recalculates saved scenarios from the stored graph. A revision check prevents stale edits and stale simulation requests from overwriting a newer diagram.
-
-Follow the [annotated code walkthrough](docs/WALKTHROUGH.md) for a worked queue trace and browser-to-database example. See also the [architecture and API contract](docs/ARCHITECTURE.md), [phase plan](docs/PLAN.md) and [development record](docs/PROGRESS.md).
+[Architecture and API](docs/ARCHITECTURE.md) · [Build notes](docs/PROGRESS.md) · [Database outage screenshot](docs/outage.png)
 
 ## Tests
 
@@ -60,20 +47,20 @@ npm run build
 npm run e2e
 ```
 
-The Node suite uses a uniquely named temporary database on local MongoDB and removes it after the run. Playwright requires Google Chrome, local MongoDB and free port 4378. It launches its own server using the failscope_browser_test database. Set BROWSER_CHANNEL to msedge for an installed Microsoft Edge. Set CAPTURE to 1 to refresh the README screenshots during browser tests.
+The Node tests cover graph behavior and API requests against a temporary local MongoDB database. Playwright starts a separate server on port 4378 with the `failscope_browser_test` database. Install Chrome or set `BROWSER_CHANNEL` to `msedge` if you use Edge. Set `CAPTURE=1` to refresh the screenshots.
 
-## Development tools and assessment status
+## Development with Code0
 
-OpenAI Codex assisted with the initial implementation, testing and documentation. Code0 in VS Code supported three follow-up activities. The [development journal](docs/CODE0_USAGE.md) records the prompts and results.
+Codex assisted with the initial build, tests and documentation. I used Code0 in VS Code for three follow-up tasks.
 
-| Task | How Code0 helped | Outcome |
+| Task | Code0 contribution | Check and result |
 | --- | --- | --- |
-| Understand failure propagation | Traced the reverse dependency map and explained why degradation stops at a direct optional consumer. | Identified the difference between unavailable and degraded services in the checkout example. |
-| Test a required cycle | Added a two-node regression test with and without a forced outage. | With no outage both nodes stay healthy. Forcing A fails B exactly once and preserves A as the root. |
-| Check a stale save | Extended the API test to submit an old revision with a service that still exists. | The API returned HTTP 409. The newer project and saved history were unchanged. |
+| Trace an email outage | Explained why optional failures stop at the direct consumer. | I disabled Email and saw Orders degrade. Four of six services stayed healthy, which explains the 67% reading. |
+| Test a cycle | Added a test for two services that require each other. | I ran the Node suite. Both stay healthy until A is disabled, then B fails with A as its cause. |
+| Test an outdated save | Extended the API test to submit a simulation against an older project revision. | The test passed. The server returned 409 and preserved both the latest diagram and its history. |
 
-**My verification.** I disabled Email service in the E-Commerce template. The health gauge showed 67%, and Order service was degraded because email was unavailable. That matched the optional link. Four of six services stayed healthy, one was degraded and one was offline. I also ran `npm.cmd test` locally. The [engine tests](tests/engine.test.js) check the cycle and the [API integration test](tests/api.test.js) checks that a rejected save leaves the project and history intact.
+[Code0 notes and test references](docs/CODE0_USAGE.md)
 
-## Scope and limitations
+## Limits
 
-This is a local, single-user design tool. There is no account isolation. Keep the API on loopback. The model handles required and optional links only. It does not inspect real infrastructure, model retries or redundancy, or predict outage probability. The editor is designed for desktop use. Limits are 60 services, 180 links and 48 characters per name. Unsaved drafts and active failures are held in browser memory.
+FailScope models the dependencies you draw. It gives every service equal weight and doesn't simulate retries, backups, traffic or recovery times. The percentages describe this diagram. They don't measure uptime. Projects support up to 60 services and 180 links. The app is for local use and has no user accounts or access controls.
