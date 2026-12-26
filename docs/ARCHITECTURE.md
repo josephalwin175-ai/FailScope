@@ -10,7 +10,7 @@ An arrow from Orders to Email means Orders uses Email. To find what breaks when 
 2. Start a queue with the disabled services. Add each newly failed consumer to a set before queuing it. This prevents duplicate visits and stops cycles.
 3. Scan optional links. A surviving service degrades if an optional dependency is offline. Degraded services remain available to their callers.
 
-The inspector follows one cause per service. When two paths are equally short, either can explain the outage. The engine keeps the first one it encounters.
+The engine keeps the first shortest failure path it finds. The inspector also lists the immediate required dependencies that are down when more than one has failed. For example, a MongoDB outage takes down both Auth service and Payments. Order service lists both, even though the path shown goes through Auth service.
 
 For V services and E links, one simulation takes O(V + E) time and space. Analyze repeats it V times, then sorts by failed count, degraded count and name.
 

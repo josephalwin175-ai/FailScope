@@ -12,4 +12,4 @@ The original [plan](PLAN.md) started with the simulation rules. That made it pos
 
 The [browser tests](../browser/workflow.spec.js) create and edit diagrams, simulate database and email failures, reopen a saved project and compare two snapshots. The [layout tests](../browser/layout.spec.js) exercise the controls at laptop and phone viewport sizes. Touch gestures on physical phones remain untested.
 
-The [Code0 journal](CODE0_USAGE.md) covers the dependency review, cycle test and stale simulation request.
+The [Code0 notes](CODE0_USAGE.md) cover the email outage, the cycle test, the stale simulation request and the change to the service inspector.

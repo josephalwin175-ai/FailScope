@@ -2,6 +2,8 @@
 
 Can customers still place an order if the store can't send a confirmation email? FailScope lets you draw the services involved, switch one off in the diagram and see what else breaks.
 
+I built FailScope with React, Node.js, Express and MongoDB. The simulation runs on the diagram, so you can try an outage without touching a running service.
+
 ![E-Commerce service map and failure rankings](docs/editor.png)
 
 ## Run locally
@@ -50,16 +52,18 @@ The Node tests cover graph behavior and API requests against a temporary local M
 
 ## Development with Code0
 
-Codex assisted with the initial build, tests and documentation. I used Code0 in VS Code for four follow-up tasks.
+I used Code0 in VS Code to understand the simulation, test two edge cases and improve the service inspector. I tried the email outage in the editor and ran `npm test` locally.
 
 | Task | Code0 contribution | Check and result |
 | --- | --- | --- |
 | Trace an email outage | Explained why optional failures stop at the direct consumer. | I disabled Email and saw Orders degrade. Four of six services stayed healthy, which explains the 67% reading. |
 | Test a cycle | Added a test for two services that require each other. | I ran the Node suite. Both stay healthy until A is disabled, then B fails with A as its cause. |
 | Test an outdated save | Extended the API test to submit a simulation against an older project revision. | The test passed. The server returned 409 and preserved both the latest diagram and its history. |
-| Explain multiple failures | Added a list of unavailable required dependencies to the inspector and a Playwright test. | After rebuilding, the test showed both Auth service and Payments under Order service while preserving the original failure path. |
+| Show multiple failures | Updated the inspector and added a Playwright test. | After a rebuild, the test confirmed that Order service listed both Auth service and Payments and still showed the original failure path. |
 
 [Code0 notes and test references](docs/CODE0_USAGE.md)
+
+I also used Codex for help with the initial implementation, tests and documentation.
 
 ## Limits
 

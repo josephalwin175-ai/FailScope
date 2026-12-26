@@ -6,7 +6,7 @@ I used the Code0 extension in VS Code to understand the simulation, test two edg
 
 I asked Code0 to explain what happens when an optional service goes down. It walked me through the [simulation code](../shared/engine.js) and explained why a service can lose a feature and still keep running.
 
-I tried this in the E-Commerce example by switching off Email. The gauge showed 67% health and Order service was marked as degraded. That made sense once I counted the boxes. Four of the six services were healthy, Email was down, and Orders could still accept orders without sending confirmations.
+I switched off Email in the E-Commerce example. The gauge showed 67% health and Order service was marked as degraded. Four of the six services were still healthy. Email was down, but because the link was optional, the model treated checkout as available without email confirmations.
 
 ## 2. Checking a circular dependency
 
@@ -18,7 +18,7 @@ I ran `npm.cmd test` locally. The test passed. Both services stayed healthy unti
 
 If I open a project in two tabs and edit it in one, the other tab still has the old version. Code0 extended the [API test](../tests/api.test.js) to try saving a simulation from that older version.
 
-The test used a service that still existed, so a missing service couldn't explain the rejection. The server returned `409 Conflict`. The test then read back the project and its history and confirmed that neither had changed. This check passed in the same local test run.
+I ran this check as part of the same Node test suite. The test used a service that still existed, so a missing service couldn't explain the rejection. The server returned `409 Conflict`. The test read back the project and its history and confirmed that neither had changed.
 
 ## 4. Showing why Order service failed
 
